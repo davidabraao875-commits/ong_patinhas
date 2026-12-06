@@ -6,6 +6,7 @@
   <meta name="description" content="ONG Patinhas em Casa: adoção, SOS para animais desaparecidos, prevenção ao abandono e dicas de cuidado.">
   <title>Patinhas em Casa | ONG de Proteção Animal</title>
   <link rel="icon" href="../imagens/logo.jpg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,6 +25,7 @@
         <li><a href="#sos">SOS</a></li>
         <li><a href="#cuidados">Cuidados</a></li>
         <li><a href="#doar">Como Doar</a></li>
+        <li><a href="#voluntario">Voluntário</a></li>
         <li><a href="#contato">Contato</a></li>
       </ul>
     </nav>
@@ -100,7 +102,12 @@
     <section id="projetos" class="secao secao-clara">
       <h2>Nossos Projetos</h2>
       <p class="intro">Quatro frentes de trabalho para proteger os animais antes, durante e depois do resgate.</p>
-
+      <div class="filtros" role="group" aria-label="Filtrar animais">
+        <button type="button" class="btn-filtro ativo" data-filtro="todos">Todos</button>
+        <button type="button" class="btn-filtro" data-filtro="cao">Cães</button>
+        <button type="button" class="btn-filtro" data-filtro="gato">Gatos</button>
+      </div>
+      <p id="contagem-animais" class="contagem" aria-live="polite">Mostrando 4 animais</p>
       <div class="grade grade-4">
         <article class="cartao projeto">
           <h3>Adoção Responsável</h3>
@@ -158,7 +165,7 @@
       <p class="intro">Estes bichinhos já estão vacinados, castrados e esperando por você. Todos os nomes e histórias são fictícios.</p>
 
       <div class="grade grade-4">
-        <article class="cartao animal">
+        <article class="cartao animal" data-tipo="cao"> 
           <img src="../imagens/adocao-thor.jpg" alt="Thor, cachorro caramelo" loading="lazy">
           <div class="animal-info">
             <h3>Thor</h3>
@@ -166,7 +173,7 @@
             <p>Brincalhão e muito carinhoso. Ótimo com crianças.</p>
           </div>
         </article>
-        <article class="cartao animal">
+        <article class="cartao animal" data-tipo="gato">
           <img src="../imagens/adocao-mia.jpg" alt="Mia, gata laranja" loading="lazy">
           <div class="animal-info">
             <h3>Mia</h3>
@@ -174,7 +181,7 @@
             <p>Curiosa e dorminhoca. Gosta de colo no fim do dia.</p>
           </div>
         </article>
-        <article class="cartao animal">
+        <article class="cartao animal" data-tipo="cao">
           <img src="../imagens/adocao-bidu.jpg" alt="Bidu, cachorro cinza" loading="lazy">
           <div class="animal-info">
             <h3>Bidu</h3>
@@ -182,7 +189,7 @@
             <p>Calmo e companheiro. Perfeito para quem prefere sossego.</p>
           </div>
         </article>
-        <article class="cartao animal">
+        <article class="cartao animal" data-tipo="gato">
           <img src="../imagens/adocao-luna.jpg" alt="Luna, gata preta" loading="lazy">
           <div class="animal-info">
             <h3>Luna</h3>
@@ -329,8 +336,164 @@
           </ul>
         </article>
       </div>
-    </section>
+            <div class="calculadora" id="calculadora">
+        <h3>Calculadora de impacto da doação</h3>
+        <p>Digite um valor em reais e veja quanto ele ajuda os animais e quanto seria em dólar e euro. A cotação vem da internet em tempo real.</p>
 
+        <div class="calc-grade">
+          <form id="form-doacao" novalidate>
+            <label for="valor-doacao">Valor da doação (R$)</label>
+            <input type="number" id="valor-doacao" min="1" step="0.01" placeholder="Ex: 50" inputmode="decimal">
+
+            <p class="atalhos" aria-label="Valores rápidos">
+              <button type="button" class="btn-atalho" data-valor="25">R$ 25</button>
+              <button type="button" class="btn-atalho" data-valor="50">R$ 50</button>
+              <button type="button" class="btn-atalho" data-valor="100">R$ 100</button>
+              <button type="button" class="btn-atalho" data-valor="200">R$ 200</button>
+            </p>
+
+            <button type="submit" class="btn btn-principal">Calcular impacto</button>
+            <p id="cotacao-info" class="nota-pequena">Carregando cotação...</p>
+          </form>
+
+          <div id="resultado-doacao" class="resultado-doacao" aria-live="polite">
+            <p class="vazio">O resultado vai aparecer aqui.</p>
+          </div>
+        </div>
+      </div>
+          <section id="voluntario" class="secao">
+      <h2>Seja Voluntário</h2>
+      <p class="intro">Preencha o cadastro e entraremos em contato. Digite o CEP e o endereço é preenchido sozinho.</p>
+
+      <form id="form-voluntario" class="form-voluntario" novalidate>
+        <label for="vol-nome">Nome completo</label>
+        <input type="text" id="vol-nome" placeholder="Seu nome">
+        <small class="erro" id="erro-vol-nome"></small>
+
+        <label for="vol-email">E-mail</label>
+        <input type="email" id="vol-email" placeholder="nome@email.com">
+        <small class="erro" id="erro-vol-email"></small>
+
+        <label for="vol-senha">Senha (mínimo 8 caracteres e 1 número)</label>
+        <input type="password" id="vol-senha" autocomplete="new-password">
+        <small class="erro" id="erro-vol-senha"></small>
+
+        <label for="vol-cep">CEP</label>
+        <input type="text" id="vol-cep" placeholder="00000-000" inputmode="numeric" maxlength="9">
+        <small class="erro" id="erro-vol-cep"></small>
+        <small class="status-cep" id="status-cep"></small>
+
+        <div class="linha-form">
+          <div>
+            <label for="vol-rua">Rua</label>
+            <input type="text" id="vol-rua">
+            <small class="erro" id="erro-vol-rua"></small>
+          </div>
+          <div>
+            <label for="vol-numero">Número</label>
+            <input type="text" id="vol-numero">
+            <small class="erro" id="erro-vol-numero"></small>
+          </div>
+        </div>
+
+        <div class="linha-form">
+          <div>
+            <label for="vol-bairro">Bairro</label>
+            <input type="text" id="vol-bairro">
+            <small class="erro" id="erro-vol-bairro"></small>
+          </div>
+          <div>
+            <label for="vol-cidade">Cidade</label>
+            <input type="text" id="vol-cidade">
+            <small class="erro" id="erro-vol-cidade"></small>
+          </div>
+        </div>
+
+        <label for="vol-uf">Estado (UF)</label>
+        <input type="text" id="vol-uf" maxlength="2" placeholder="Ex: PB">
+        <small class="erro" id="erro-vol-uf"></small>
+
+        <label for="vol-interesse">Como quer ajudar?</label>
+        <select id="vol-interesse">
+          <option value="">Selecione...</option>
+          <option>Passeios e banhos</option>
+          <option>Feiras de adoção</option>
+          <option>Divulgação nas redes</option>
+          <option>Lar temporário</option>
+        </select>
+        <small class="erro" id="erro-vol-interesse"></small>
+
+        <button type="submit" class="btn btn-principal">Quero ser voluntário</button>
+        <p id="msg-voluntario" class="msg-form" aria-live="polite"></p>
+      </form>
+    </section>
+    </section>
+        <section id="voluntario" class="secao">
+      <h2>Seja Voluntário</h2>
+      <p class="intro">Preencha o cadastro e entraremos em contato. Digite o CEP e o endereço é preenchido sozinho.</p>
+
+      <form id="form-voluntario" class="form-voluntario" novalidate>
+        <label for="vol-nome">Nome completo</label>
+        <input type="text" id="vol-nome" placeholder="Seu nome">
+        <small class="erro" id="erro-vol-nome"></small>
+
+        <label for="vol-email">E-mail</label>
+        <input type="email" id="vol-email" placeholder="nome@email.com">
+        <small class="erro" id="erro-vol-email"></small>
+
+        <label for="vol-senha">Senha (mínimo 8 caracteres e 1 número)</label>
+        <input type="password" id="vol-senha" autocomplete="new-password">
+        <small class="erro" id="erro-vol-senha"></small>
+
+        <label for="vol-cep">CEP</label>
+        <input type="text" id="vol-cep" placeholder="00000-000" inputmode="numeric" maxlength="9">
+        <small class="erro" id="erro-vol-cep"></small>
+        <small class="status-cep" id="status-cep"></small>
+
+        <div class="linha-form">
+          <div>
+            <label for="vol-rua">Rua</label>
+            <input type="text" id="vol-rua">
+            <small class="erro" id="erro-vol-rua"></small>
+          </div>
+          <div>
+            <label for="vol-numero">Número</label>
+            <input type="text" id="vol-numero">
+            <small class="erro" id="erro-vol-numero"></small>
+          </div>
+        </div>
+
+        <div class="linha-form">
+          <div>
+            <label for="vol-bairro">Bairro</label>
+            <input type="text" id="vol-bairro">
+            <small class="erro" id="erro-vol-bairro"></small>
+          </div>
+          <div>
+            <label for="vol-cidade">Cidade</label>
+            <input type="text" id="vol-cidade">
+            <small class="erro" id="erro-vol-cidade"></small>
+          </div>
+        </div>
+
+        <label for="vol-uf">Estado (UF)</label>
+        <input type="text" id="vol-uf" maxlength="2" placeholder="Ex: PB">
+        <small class="erro" id="erro-vol-uf"></small>
+
+        <label for="vol-interesse">Como quer ajudar?</label>
+        <select id="vol-interesse">
+          <option value="">Selecione...</option>
+          <option>Passeios e banhos</option>
+          <option>Feiras de adoção</option>
+          <option>Divulgação nas redes</option>
+          <option>Lar temporário</option>
+        </select>
+        <small class="erro" id="erro-vol-interesse"></small>
+
+        <button type="submit" class="btn btn-principal">Quero ser voluntário</button>
+        <p id="msg-voluntario" class="msg-form" aria-live="polite"></p>
+      </form>
+    </section>
     <section id="contato" class="secao secao-clara">
       <h2>Contato</h2>
       <div class="duas-colunas">
@@ -343,7 +506,10 @@
             <p><strong>Atendimento:</strong> segunda a sábado, das 9h às 17h</p>
           </address>
         </div>
-
+    <h3 class="titulo-mapa">Onde estamos e onde atuamos</h3>
+    <p>Clique nas áreas abaixo para mostrar ou esconder cada região de atuação no mapa.</p>
+    <div id="controles-mapa" class="controles-mapa"></div>
+    <div id="mapa" aria-label="Mapa com a localização da ONG e áreas de atuação"></div>
         <form action="mailto:contato@patinhasemcasa.example" method="post" enctype="text/plain">
           <label for="nome">Nome</label>
           <input type="text" id="nome" name="nome" required>
@@ -369,11 +535,14 @@
     </section>
 
   </main>
-
+  <button type="button" id="btn-topo" class="btn-topo" aria-label="Voltar ao topo">&#8593;</button>
   <footer class="rodape">
     <p><strong>Patinhas em Casa</strong> · ONG fictícia criada para fins acadêmicos.</p>
     <p>Todas as imagens são ilustrações locais. Nomes, endereços e contatos são exemplos.</p>
   </footer>
-
+   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../js/java.js"></script>
 </body>
+
 </html>
